@@ -1,88 +1,83 @@
-**GALAXY FETCH REPEAT SEQUENCES**
+gfetchseq
+=========
 
-*gfetchseq [interval/bed file] [genome] [api_key] [upper? yes/no] [purge Galaxy? yes/no]*
+A Python tool that fetches the DNA sequences of repeats from the public Galaxy server, `usegalaxy.org <https://usegalaxy.org>`_, and saves them in a FASTA file. It works as a command or as a Python function.
 
-|
+Input files
+-----------
 
-**INPUT**
+The first argument is an interval file or a BED file, with tab-separated columns.
 
-1) Source file
- 
-1a) INTERVAL file (.interval) in one of the following formats:
+An interval file (``.interval``) starts with a header line and uses one of these formats:
 
-repName repStart repEnd
+- ``repName repStart repEnd``
+- ``repName repStart repEnd Strand``
+- ``repName repStart repEnd repName``
+- ``repName repStart repEnd Strand repName``
+- ``repName repStart repEnd repName Strand``
 
-repName repStart repEnd Strand
+A BED file (``.bed``) uses this format only:
 
-repName repStart repEnd repName
+- ``repName repStart repEnd repName Score Strand``
 
-repName repStart repEnd Strand repName
+Arguments
+---------
 
-repName repStart repEnd repName Strand
+1. Path of the interval or BED file
+2. Genome code, for example ``hg19`` or ``hg38``
+3. Your Galaxy API key
+4. ``yes`` to convert the sequences to upper case, otherwise ``no``
+5. ``yes`` to remove the files from Galaxy after the download, otherwise ``no``
 
-|
+Output files
+------------
 
-1b) BED file (.bed), in this format only: 
+- A FASTA file with all the sequences, in the folder of the input file
+- A BED file converted from the input, when the input is an interval file
 
-repName repStart repEnd repName Score Strand
+The record IDs of the FASTA file have the format ``repName_repStart-repEnd_repNameStrand``.
 
-|
+Requirements
+------------
 
-2) a valid genome code ("hg19", "hg38", ...)
+- Python 3.6.7 or later
+- bioblend 0.13.0 or later
+- biopython 1.74 or later
+- pandas 0.25.1 or later
+- termcolor 1.1.0 or later
 
-3) your Galaxy API key
+Installation
+------------
 
-4) a flag to instruct the program to convert DNA alphabet to uppercase (yes/no)
+.. code-block:: bash
 
-5) another flag to remove files from Galaxy (yes/no).
+   git clone https://github.com/alp78/gfetchseq
+   cd gfetchseq
 
-|
+Use as a command
+----------------
 
-**OUTPUT**
+Copy the executable to a folder of your ``PATH``:
 
-The output will include a new bed file converted if the input file was interval, and a formatted fasta file containing all sequences, downloaded to current folder, with record IDs in the following format:
+.. code-block:: bash
 
-*repName_repStart-repEnd_repNameStrand*
+   sudo cp command/gfetchseq /usr/local/bin/
 
-DNA alphabet will be converted to upper case if the flag was "yes".
+Then run it from any folder:
 
+.. code-block:: bash
 
-|
+   gfetchseq repeats.bed hg38 YOUR_API_KEY yes no
 
-**INSTALL**:
+Use as a function
+-----------------
 
-$ git clone http://github.com/alp78/gfetchseq
+1. Create a folder at the root of your project, with an empty ``__init__.py`` file.
+2. Copy ``function/gfetchseq.py`` into this folder.
+3. Import the function and call it with the same five arguments:
 
-**RUN**:
+.. code-block:: python
 
-A) As command:
+   from folder.gfetchseq import gfetchseq
 
-copy executable from command directory to /usr/bin:
-
-$ cp gfetchseq /usr/bin
-
-use from anywhere:
-
-$ *gfetchseq [interval/bed] [genome] [api_key] [upper? yes/no] [purge? yes/no]*
-
-|
-
-B) As function:
-
-- create a folder at the root of your project, move the *gfetchseq.py* from the function directory, along with an empty *__init__.py* file
-- import the module as *from folder.gfetchseq import gfetchseq*
-- then use in script with *gfetchseq(interval/bed, genome, api_key, yes/no, yes/no)*
-
-|
-
-**REQUIREMENTS**:
-
-python >= 3.6.7
-
-bioblend >= 0.13.0
-
-biopython >= 1.74
-
-pandas >= 0.25.1
-
-termcolor >= 1.1.0
+   gfetchseq("repeats.bed", "hg38", "YOUR_API_KEY", "yes", "no")
